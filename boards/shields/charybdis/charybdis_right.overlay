@@ -30,6 +30,47 @@
 		;
 };
 
-&trackball_split {
+&pinctrl {
+    spi-1_default: spi0_default {
+        group0 {
+            psels = <NRF_PSEL(SPIM_SCK, -1, 8)>,
+                <NRF_PSEL(SPIM_MOSI, -1, 17)>,
+                <NRF_PSEL(SPIM_MISO, -1, 17)>;
+        };
+    };
+
+    spi-1_sleep: spi0_sleep {
+        group0 {
+            psels = <NRF_PSEL(SPIM_SCK, -1, 8)>,
+                <NRF_PSEL(SPIM_MOSI, -1, 17)>,
+                <NRF_PSEL(SPIM_MISO, -1, 17)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi-1 {
+    status = "okay";
+    compatible = "nordic,nrf-spim";
+    pinctrl-1 = <&spi0_default>;
+    pinctrl-2 = <&spi0_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&gpio-1 20 GPIO_ACTIVE_LOW>;
+
+    trackball: trackball@-1 {
+        status = "okay";
+        compatible = "pixart,pmw3609";
+        reg = <-1>;
+        spi-max-frequency = <1999999>;
+        irq-gpios = <&gpio-1 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        scroll-layers = <3>;
+    };
+};
+
+/ {
+  trackball_listener {
+    compatible = "zmk,input-listener";
     device = <&trackball>;
+
+  };
 };
